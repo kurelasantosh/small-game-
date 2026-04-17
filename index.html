@@ -14,6 +14,7 @@
     .dot{position:absolute;width:48px;height:48px;border-radius:50%;background:#ef4444;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;cursor:pointer;user-select:none}
     button{margin-top:10px;padding:8px 12px;border-radius:8px;border:1px solid #e6eef8;background:#fff;cursor:pointer}
     .small{font-size:0.9rem;color:#334155}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   </style>
 </head>
 <body>
@@ -26,6 +27,7 @@
     <div id="arena" aria-label="game area">
       <div id="dot" class="dot" role="button" aria-label="dot">•</div>
     </div>
+    <div id="result" class="sr-only" aria-live="polite"></div>
     <button id="start">Start</button>
   </div>
 
@@ -35,6 +37,8 @@
     const scoreEl = document.getElementById('score');
     const timeEl = document.getElementById('time');
     const startBtn = document.getElementById('start');
+    const resultEl = document.getElementById('result');
+    const MOVE_INTERVAL_MS = 800;
 
     let score = 0;
     let timeLeft = 30;
@@ -43,8 +47,8 @@
     let timerInterval = null;
 
     function placeDot() {
-      const maxX = arena.clientWidth - dot.offsetWidth;
-      const maxY = arena.clientHeight - dot.offsetHeight;
+      const maxX = Math.max(0, arena.clientWidth - dot.offsetWidth);
+      const maxY = Math.max(0, arena.clientHeight - dot.offsetHeight);
       const x = Math.floor(Math.random() * (maxX + 1));
       const y = Math.floor(Math.random() * (maxY + 1));
       dot.style.left = x + 'px';
@@ -58,8 +62,9 @@
       timeEl.textContent = timeLeft;
       running = true;
       startBtn.disabled = true;
+      resultEl.textContent = '';
       placeDot();
-      moveInterval = setInterval(placeDot, 800);
+      moveInterval = setInterval(placeDot, MOVE_INTERVAL_MS);
       timerInterval = setInterval(() => {
         timeLeft -= 1;
         timeEl.textContent = timeLeft;
@@ -74,6 +79,7 @@
       clearInterval(moveInterval);
       clearInterval(timerInterval);
       startBtn.disabled = false;
+      resultEl.textContent = 'Time up! Your score: ' + score;
       alert('Time up! Your score: ' + score);
     }
 
